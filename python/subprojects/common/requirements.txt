@@ -1,2 +1,2 @@
-packaging >= 26.3, < 26.4
+packaging >= 26.4, < 26.5
 scikit-learn >= 1.9, < 1.10
