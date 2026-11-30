@@ -39,11 +39,19 @@ cpp = meson.get_compiler('cpp')
 cpp_dir = '../../../cpp/'
 cpp_build_dir = cpp_dir / 'build/subprojects/common/'
 common_lib = cpp.find_library('mlrlcommon', dirs : meson.current_source_dir() / cpp_build_dir)
-common_include = declare_dependency(include_directories : [
+common_include_directories = [
     cpp_build_dir,
-    cpp_dir / 'subprojects/common/include/',
-    cpp_dir / 'subprojects/xsimd/include/'
-])
+    cpp_dir / 'subprojects/common/include/'
+]
+
+xsimd_include_dir = cpp_dir / 'subprojects/xsimd/include/'
+fs = import('fs')
+
+if fs.is_dir(xsimd_include_dir)
+    common_include_directories += xsimd_include_dir
+endif
+
+common_include = declare_dependency(include_directories : common_include_directories)
 
 dependencies = [
     python_dep,
@@ -63,7 +71,6 @@ cython_args = [
 ]
 
 # C++ compiler arguments
-
 cpp_args = [
     '-DNPY_NO_DEPRECATED_API=NPY_1_7_API_VERSION'
 ]
