@@ -67,10 +67,10 @@ jobs:
       - name: Download Python packages
         uses: actions/download-artifact@v8
         with:
-          name: python-packages-${{ inputs.subproject }}
-          path: python/subprojects/
+          pattern: test-wheels-${{ inputs.subproject }}*
+          path: wheelhouse/
       - name: Install Python packages
-        run: .venv/bin/uv pip install python/subprojects/**/dist/*.whl
+        run: .venv/bin/uv pip install wheelhouse/*.whl
       - name: Test Python packages
         env:
           SUBPROJECTS: ${{ inputs.subproject }}

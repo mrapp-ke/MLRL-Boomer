@@ -90,6 +90,9 @@ jobs:
               - 'cpp/subprojects/seco/test/**'
             python_tests_testbed: &python_tests_testbed
               - 'python/tests/conftest.py'
+              - '.github/workflows/template_build_linux_testwheels.yml'
+              - '.github/workflows/template_publish_platform_linux.yml'
+              - '.github/workflows/template_publish_pure.yml'
               - '.github/workflows/template_test_python.yml'
               - 'python/subprojects/testbed/pyproject.template.toml'
               - 'python/subprojects/testbed/requirements.txt'
@@ -196,6 +199,7 @@ jobs:
     uses: ./.github/workflows/template_build.yml
     with:
       subproject: ${{ matrix.subproject }}
+      pure: false
       skip: ${{ needs.changes.outputs[matrix.subproject] != 'true' }}
       linux: ${{ needs.changes.outputs.linux == 'true' }}
       macos: ${{ needs.changes.outputs.macos == 'true' }}
@@ -218,6 +222,7 @@ jobs:
     uses: ./.github/workflows/template_build.yml
     with:
       subproject: ${{ matrix.subproject }}
+      pure: true
       run_python_tests: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] == 'true' }}
       python_version: ${{ needs.python_version.outputs.python_version }}
       multi_threading_support: disabled

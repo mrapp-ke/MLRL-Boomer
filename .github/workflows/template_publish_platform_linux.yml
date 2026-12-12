@@ -12,6 +12,13 @@ on:
       workflow_python_version:
         required: true
         type: string
+      build_identifier:
+        required: false
+        type: string
+      artifact_name:
+        required: false
+        type: string
+        default: wheels
       release:
         required: false
         type: boolean
@@ -51,6 +58,7 @@ jobs:
         id: build_identifiers
         env:
           CIBW_PACKAGE_DIR: python/subprojects/${{ inputs.subproject }}
+          CIBW_BUILD_IDENTIFIER: ${{ inputs.build_identifier }}
           CIBW_ARCHS: auto64
           CIBW_PROJECT_REQUIRES_PYTHON: ${{ steps.python_version.outputs.content }}
         run: echo "build_identifiers=$(./build print_cibuildwheel_identifiers)" >> $GITHUB_OUTPUT
@@ -90,6 +98,6 @@ jobs:
       - name: Upload wheels as artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: wheels-${{ inputs.subproject }}-${{ matrix.build_identifier }}
+          name: ${{ inputs.artifact_name }}-${{ inputs.subproject }}-${{ matrix.build_identifier }}
           path: wheelhouse/*.whl
           if-no-files-found: error

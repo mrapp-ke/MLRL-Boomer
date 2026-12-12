@@ -6,6 +6,9 @@ on:
       subproject:
         required: true
         type: string
+      pure:
+        required: true
+        type: boolean
       python_version:
         required: true
         type: string
@@ -44,7 +47,7 @@ on:
         default: true
 jobs:
   linux_build:
-    if: ${{ inputs.skip != true && (inputs.linux == true || inputs.compile == true || inputs.run_cpp_tests == true || inputs.run_python_tests == true) }}
+    if: ${{ inputs.skip != true && (inputs.linux == true || inputs.compile == true || inputs.run_cpp_tests == true) }}
     name: Test Linux build (${{ inputs.subproject }})
     uses: ./.github/workflows/template_build_linux.yml
     with:
@@ -57,9 +60,16 @@ jobs:
       gpu_support: ${{ inputs.gpu_support }}
       ccache: ${{ inputs.ccache }}
     secrets: inherit
-  python_tests:
+  build_test_packages:
     if: ${{ inputs.skip != true && inputs.run_python_tests == true }}
-    needs: linux_build
+    name: Build test packages ${{ inputs.subproject }}
+    uses: ./.github/workflows/template_build_linux_testwheels.yml
+    with:
+      subproject: ${{ inputs.subproject }}
+      pure: ${{ inputs.pure }}
+      python_version: ${{ inputs.python_version }}
+  python_tests:
+    needs: build_test_packages
     name: Test Python packages (${{ inputs.subproject }})
     uses: ./.github/workflows/template_test_python.yml
     with:

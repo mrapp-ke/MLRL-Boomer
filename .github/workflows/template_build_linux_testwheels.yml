@@ -1,0 +1,58 @@
+---
+name: Build Test Packages
+on:
+  workflow_call:
+    inputs:
+      subproject:
+        required: true
+        type: string
+      pure:
+        required: true
+        type: boolean
+      python_version:
+        required: true
+        type: string
+jobs:
+  build_pure_test_package:
+    if: ${{ inputs.pure == true }}
+    name: Build pure test package ${{ inputs.subproject }}
+    uses: ./.github/workflows/template_publish_pure.yml
+    with:
+      subproject: ${{ inputs.subproject }}
+      artifact_name: test-wheels
+  build_identifier:
+    if: ${{ inputs.pure != true }}
+    name: Determine build identifier for ${{ inputs.subproject }}
+    runs-on: ubuntu-26.04
+    outputs:
+      build_identifier: ${{ steps.build_identifier.outputs.build_identifier }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            build_system
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python_version }}
+          check-latest: true
+          cache: pip
+          cache-dependency-path: '**/requirements.txt'
+      - name: Determine CPython version
+        id: cpython_version
+        run: echo "cpython_version=$(python --version | awk '{split($2,v,"."); print v[1] v[2]}')" >> $GITHUB_OUTPUT
+      - name: Determine build identifier
+        id: build_identifier
+        run: echo "build_identifier=cp${{ steps.cpython_version.outputs.cpython_version }}-manylinux_x86_64" >> $GITHUB_OUTPUT
+  build_platform_test_package:
+    needs: build_identifier
+    if: ${{ inputs.pure != true }}
+    name: Build platform test package ${{ inputs.subproject }}
+    uses: ./.github/workflows/template_publish_platform_linux.yml
+    with:
+      workflow_python_version: ${{ inputs.python_version }}
+      subproject: ${{ inputs.subproject }}
+      os: ubuntu-26.04
+      build_identifier: ${{ needs.build_identifier.outputs.build_identifier }}
+      artifact_name: test-wheels
