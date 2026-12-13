@@ -4,20 +4,17 @@ Author: Michael Rapp (michael.rapp.ml@gmail.com)
 Implements targets for building and installing wheel packages.
 """
 
-from os import environ
 from pathlib import Path
 from typing import cast, override
 
 from core.build_unit import BuildUnit
 from core.modules import Module
 from core.targets import BuildTarget
-from util.env import get_env_bool
 from util.files import DirectorySearch, FileType
 from util.log import Log
 from util.package_manager import PackageManager
 from util.requirements import Package, Requirement, RequirementsTextFile, RequirementVersion
 
-from targets.packaging.auditwheel import Auditwheel
 from targets.packaging.build import Build
 from targets.packaging.modules import PythonPackageModule
 from targets.packaging.pyproject_toml import PyprojectTomlFile
@@ -127,10 +124,8 @@ class GeneratePyprojectTomlFiles(BuildTarget.Runnable):
 
 class BuildPythonWheels(BuildTarget.Runnable):
     """
-    Builds Python wheel packages and optionally repairs them via "auditwheel".
+    Builds Python wheel packages.
     """
-
-    ENV_REPAIR_WHEELS = 'REPAIR_WHEELS'
 
     def __init__(self):
         super().__init__(MODULE_FILTER)
@@ -140,18 +135,6 @@ class BuildPythonWheels(BuildTarget.Runnable):
         package_module = cast(PythonPackageModule, module)
         Log.info(f'Building Python wheels for directory "{package_module.root_directory}"...')
         Build(build_unit, package_module).run()
-
-        if get_env_bool(environ, self.ENV_REPAIR_WHEELS):
-            if package_module.pure:
-                Log.info(
-                    f'Python wheels in directory "{package_module.root_directory}" are pure and must not be repaired'
-                )
-            else:
-                Log.info(f'Repairing Python wheels in directory "{package_module.root_directory}"...')
-                wheel = package_module.find_wheel()
-
-                if wheel:
-                    Auditwheel(build_unit, wheel).run()
 
     @override
     def get_input_files(self, _: BuildUnit, module: Module) -> list[Path]:
