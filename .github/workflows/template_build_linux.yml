@@ -15,9 +15,6 @@ on:
       run_cpp_tests:
         required: false
         type: boolean
-      build_wheels:
-        required: false
-        type: boolean
       multi_threading_support:
         required: false
         type: string
@@ -84,15 +81,3 @@ jobs:
           name: cpp-test-results-${{ inputs.subproject }}
           path: cpp/build/meson-logs/testlog.junit.xml
           if-no-files-found: ignore
-      - name: Build Python packages
-        if: ${{ matrix.os == 'ubuntu-26.04' && inputs.build_wheels == true }}
-        env:
-          REPAIR_WHEELS: true
-        run: ./build build_wheels
-      - name: Upload Python packages as artifacts
-        if: ${{ matrix.os == 'ubuntu-26.04' && inputs.build_wheels == true }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: python-packages-${{ inputs.subproject }}
-          path: python/subprojects/**/dist/*.whl
-          if-no-files-found: error
