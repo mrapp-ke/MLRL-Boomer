@@ -17,7 +17,7 @@ header-rows: 1
   - ✅
   - ✅
 * - macOS
-  - ✅
+  - ❌[^1]
   - ✅
 * - Windows
   - ✅
@@ -55,3 +55,5 @@ pip install mlrl-testbed-sklearn
 ```
 
 For more information about how to use the command line API, refer to the section {ref}`testbed`.
+
+[^1]: Apple has dropped support for the x86-64 architecture in macOS 27. As a consequence, we cannot ship packages for this platform any longer.
