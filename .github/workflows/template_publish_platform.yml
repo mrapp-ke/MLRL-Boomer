@@ -45,7 +45,6 @@ jobs:
       matrix:
         os:
           - macos-26
-          - macos-26-intel
     uses: ./.github/workflows/template_publish_platform_macos.yml
     with:
       workflow_python_version: ${{ inputs.workflow_python_version }}
