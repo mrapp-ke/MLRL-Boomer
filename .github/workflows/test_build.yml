@@ -185,7 +185,7 @@ jobs:
       - name: Determine supported Python versions
         id: python_version
         run: echo "python_version=$(sed s/,//g build_system/res/versioning/version-python)" >> $GITHUB_OUTPUT
-  test_binary_packages:
+  test_compilation:
     needs:
       - changes
       - python_version
@@ -209,7 +209,7 @@ jobs:
       run_python_tests: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] == 'true' }}
       python_version: ${{ needs.python_version.outputs.python_version }}
     secrets: inherit
-  test_pure_packages:
+  test_packages:
     needs:
       - changes
       - python_version
@@ -231,8 +231,8 @@ jobs:
     secrets: inherit
   publish_test_results:
     needs:
-      - test_binary_packages
-      - test_pure_packages
+      - test_compilation
+      - test_packages
     if: always()
     name: Publish test results
     runs-on: ubuntu-26.04
@@ -259,15 +259,15 @@ jobs:
           files: python_test_results/**/*.xml
   check_success:
     needs:
-      - test_binary_packages
-      - test_pure_packages
+      - test_compilation
+      - test_packages
     if: ${{ always() && !cancelled() }}
     name: Test build succeeded
     runs-on: ubuntu-slim
     steps:
       - name: Check for success
         run: |-
-          if [[ "${{ needs.test_binary_packages.result }}" == "failure" \
-             || "${{ needs.test_pure_packages.result }}" == "failure" ]]; then
+          if [[ "${{ needs.test_compilation.result }}" == "failure" \
+             || "${{ needs.test_packages.result }}" == "failure" ]]; then
             exit 1
           fi
