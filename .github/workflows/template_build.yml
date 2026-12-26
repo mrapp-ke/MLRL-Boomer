@@ -24,7 +24,7 @@ on:
       windows:
         required: false
         type: boolean
-      compile:
+      all:
         required: false
         type: boolean
       run_cpp_tests:
@@ -47,7 +47,7 @@ on:
         default: true
 jobs:
   linux_build:
-    if: ${{ inputs.skip != true && (inputs.linux == true || inputs.compile == true || inputs.run_cpp_tests == true) }}
+    if: ${{ inputs.skip != true && (inputs.linux == true || inputs.all == true || inputs.run_cpp_tests == true) }}
     name: Test Linux build (${{ inputs.subproject }})
     uses: ./.github/workflows/template_build_linux.yml
     with:
@@ -76,7 +76,7 @@ jobs:
       python_version: ${{ inputs.python_version }}
     secrets: inherit
   macos_build:
-    if: ${{ inputs.skip != true && (inputs.macos == true || inputs.compile == true) }}
+    if: ${{ inputs.skip != true && (inputs.macos == true || inputs.all == true) }}
     name: Test MacOS build (${{ inputs.subproject }})
     uses: ./.github/workflows/template_build_macos.yml
     with:
@@ -86,7 +86,7 @@ jobs:
       gpu_support: ${{ inputs.gpu_support }}
       ccache: ${{ inputs.ccache }}
   windows_build:
-    if: ${{ inputs.skip != true && (inputs.windows == true || inputs.compile == true) }}
+    if: ${{ inputs.skip != true && (inputs.windows == true || inputs.all == true) }}
     name: Test windows build (${{ inputs.subproject }})
     uses: ./.github/workflows/template_build_windows.yml
     with:

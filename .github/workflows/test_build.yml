@@ -204,7 +204,7 @@ jobs:
       linux: ${{ needs.changes.outputs.linux == 'true' }}
       macos: ${{ needs.changes.outputs.macos == 'true' }}
       windows: ${{ needs.changes.outputs.windows == 'true' }}
-      compile: ${{ needs.changes.outputs[format('cpp_{0}', matrix.subproject)] == 'true' }}
+      all: ${{ needs.changes.outputs[format('cpp_{0}', matrix.subproject)] == 'true' }}
       run_cpp_tests: ${{ needs.changes.outputs[format('cpp_tests_{0}', matrix.subproject)] == 'true' }}
       run_python_tests: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] == 'true' }}
       python_version: ${{ needs.python_version.outputs.python_version }}
