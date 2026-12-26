@@ -12,16 +12,19 @@ on:
       python_version:
         required: true
         type: string
+      skip:
+        required: false
+        type: boolean
 jobs:
   build_pure_test_package:
-    if: ${{ inputs.pure == true }}
+    if: ${{ inputs.skip != true && inputs.pure == true }}
     name: Build pure test package ${{ inputs.subproject }}
     uses: ./.github/workflows/template_publish_pure.yml
     with:
       subproject: ${{ inputs.subproject }}
       artifact_name: test-wheels
   build_identifier:
-    if: ${{ inputs.pure != true }}
+    if: ${{ inputs.skip != true && inputs.pure != true }}
     name: Determine build identifier for ${{ inputs.subproject }}
     runs-on: ubuntu-26.04
     outputs:
@@ -47,7 +50,6 @@ jobs:
         run: echo "build_identifier=cp${{ steps.cpython_version.outputs.cpython_version }}-manylinux_x86_64" >> $GITHUB_OUTPUT
   build_platform_test_package:
     needs: build_identifier
-    if: ${{ inputs.pure != true }}
     name: Build platform test package ${{ inputs.subproject }}
     uses: ./.github/workflows/template_publish_platform_linux.yml
     with:

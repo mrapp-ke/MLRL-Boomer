@@ -12,8 +12,12 @@ on:
       subproject:
         required: true
         type: string
+      skip:
+        required: false
+        type: boolean
 jobs:
   test_python:
+    if: ${{ inputs.skip != true }}
     name: Test Python packages
     runs-on: ubuntu-26.04
     strategy:
@@ -67,8 +71,9 @@ jobs:
       - name: Download Python packages
         uses: actions/download-artifact@v8
         with:
-          pattern: test-wheels-${{ inputs.subproject }}*
+          pattern: test-wheels-*
           path: wheelhouse/
+          merge-multiple: true
       - name: Install Python packages
         run: .venv/bin/uv pip install wheelhouse/*.whl
       - name: Test Python packages

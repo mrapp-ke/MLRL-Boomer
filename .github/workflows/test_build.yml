@@ -21,11 +21,12 @@ jobs:
       cpp_seco: ${{ steps.filter.outputs.cpp_seco }}
       cpp_tests_boosting: ${{ steps.filter.outputs.cpp_tests_boosting }}
       cpp_tests_seco: ${{ steps.filter.outputs.cpp_tests_seco }}
+      python_tests_common: ${{ steps.filter.outputs.python_tests_common }}
       python_tests_boosting: ${{ steps.filter.outputs.python_tests_boosting }}
       python_tests_seco: ${{ steps.filter.outputs.python_tests_seco }}
       python_tests_testbed-sklearn: ${{ steps.filter.outputs.python_tests_testbed-sklearn }}
       boosting: ${{ steps.filter.outputs.boosting }}
-      seco: ${{steps.filter.outputs.seco }}
+      seco: ${{ steps.filter.outputs.seco }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -114,7 +115,7 @@ jobs:
               - 'python/subprojects/util/requirements.txt'
               - 'python/subprojects/util/setup.py'
               - 'python/subprojects/util/mlrl/**'
-            python_tests_common: &python_tests_common
+            python_tests_common_tmp: &python_tests_common_tmp
               - 'python/tests/conftest.py'
               - '.github/workflows/template_test_python.yml'
               - *cpp_tests_common
@@ -129,7 +130,7 @@ jobs:
               - 'python/tests/res/in/**'
               - 'python/tests/conftest.py'
             python_tests_boosting: &python_tests_boosting
-              - *python_tests_common
+              - *python_tests_common_tmp
               - *cpp_tests_boosting
               - 'python/subprojects/boosting/pyproject.template.toml'
               - 'python/subprojects/boosting/requirements.txt'
@@ -138,7 +139,7 @@ jobs:
               - 'python/tests/mlrl_tests/boosting/**'
               - 'python/tests/res/out/boosting/**'
             python_tests_seco: &python_tests_seco
-              - *python_tests_common
+              - *python_tests_common_tmp
               - *cpp_tests_seco
               - 'python/subprojects/seco/pyproject.template.toml'
               - 'python/subprojects/seco/requirements.txt'
@@ -146,7 +147,7 @@ jobs:
               - 'python/subprojects/seco/mlrl/**'
               - 'python/tests/mlrl_tests/seco/**'
               - 'python/tests/res/out/seco/**'
-            python_tests_testbed-sklearn:
+            python_tests_testbed-sklearn: &python_tests_testbed-sklearn
               - *python_tests_testbed
               - 'python/tests/res/mlrl_tests/testbed_sklearn/**'
               - 'python/tests/res/out/testbed_sklearn/**'
@@ -159,18 +160,21 @@ jobs:
               - 'build_system/targets/dependencies/macos/*'
             windows: &windows
               - '.github/workflows/template_build_windows.yml'
-            boosting:
+            boosting: &boosting
               - *linux
               - *macos
               - *windows
               - *cpp_boosting
               - *python_tests_boosting
-            seco:
+            seco: &seco
               - *linux
               - *macos
               - *windows
               - *cpp_seco
               - *python_tests_seco
+            python_tests_common:
+              - *boosting
+              - *seco
   python_version:
     name: Determine supported Python versions
     runs-on: ubuntu-slim
@@ -199,35 +203,67 @@ jobs:
     uses: ./.github/workflows/template_build.yml
     with:
       subproject: ${{ matrix.subproject }}
-      pure: false
       skip: ${{ needs.changes.outputs[matrix.subproject] != 'true' }}
       linux: ${{ needs.changes.outputs.linux == 'true' }}
       macos: ${{ needs.changes.outputs.macos == 'true' }}
       windows: ${{ needs.changes.outputs.windows == 'true' }}
       all: ${{ needs.changes.outputs[format('cpp_{0}', matrix.subproject)] == 'true' }}
       run_cpp_tests: ${{ needs.changes.outputs[format('cpp_tests_{0}', matrix.subproject)] == 'true' }}
-      run_python_tests: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] == 'true' }}
       python_version: ${{ needs.python_version.outputs.python_version }}
     secrets: inherit
-  test_packages:
+  build_platform_test_packages:
     needs:
       - changes
       - python_version
-    name: Test build
+    name: Build Platform Test Packages
+    strategy:
+      fail-fast: false
+      matrix:
+        subproject:
+          - common
+          - boosting
+          - seco
+    uses: ./.github/workflows/template_build_linux_testwheels.yml
+    with:
+      subproject: ${{ matrix.subproject }}
+      pure: false
+      python_version: ${{ needs.python_version.outputs.python_version }}
+      skip: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] != 'true' }}
+  build_pure_test_packages:
+    needs:
+      - changes
+      - python_version
+    name: Build Pure Test Packages
     strategy:
       fail-fast: false
       matrix:
         subproject:
           - testbed-sklearn
-    uses: ./.github/workflows/template_build.yml
+    uses: ./.github/workflows/template_build_linux_testwheels.yml
     with:
       subproject: ${{ matrix.subproject }}
       pure: true
-      run_python_tests: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] == 'true' }}
       python_version: ${{ needs.python_version.outputs.python_version }}
-      multi_threading_support: disabled
-      gpu_support: disabled
-      ccache: false
+      skip: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] != 'true' }}
+  test_packages:
+    needs:
+      - changes
+      - python_version
+      - build_platform_test_packages
+      - build_pure_test_packages
+    name: Test Python Packages
+    strategy:
+      fail-fast: false
+      matrix:
+        subproject:
+          - boosting
+          - seco
+          - testbed-sklearn
+    uses: ./.github/workflows/template_test_python.yml
+    with:
+      subproject: ${{ matrix.subproject }}
+      python_version: ${{ needs.python_version.outputs.python_version }}
+      skip: ${{ needs.changes.outputs[format('python_tests_{0}', matrix.subproject)] != 'true' }}
     secrets: inherit
   publish_test_results:
     needs:
