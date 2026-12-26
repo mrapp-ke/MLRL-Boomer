@@ -227,6 +227,7 @@ fortran
 fuernkranz
 gfm
 github
+hdf
 hpp
 https
 hyperparameter
