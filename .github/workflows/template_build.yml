@@ -21,13 +21,10 @@ on:
       windows:
         required: false
         type: boolean
-      compile:
+      all:
         required: false
         type: boolean
       run_cpp_tests:
-        required: false
-        type: boolean
-      run_python_tests:
         required: false
         type: boolean
       multi_threading_support:
@@ -44,30 +41,20 @@ on:
         default: true
 jobs:
   linux_build:
-    if: ${{ inputs.skip != true && (inputs.linux == true || inputs.compile == true || inputs.run_cpp_tests == true || inputs.run_python_tests == true) }}
+    if: ${{ inputs.skip != true && (inputs.linux == true || inputs.all == true || inputs.run_cpp_tests == true) }}
     name: Test Linux build (${{ inputs.subproject }})
     uses: ./.github/workflows/template_build_linux.yml
     with:
       subproject: ${{ inputs.subproject }}
       arm: ${{ inputs.linux == true || inputs.compile == true }}
       run_cpp_tests: ${{ inputs.run_cpp_tests == true }}
-      build_wheels: ${{ inputs.run_python_tests == true }}
       python_version: ${{ inputs.python_version }}
       multi_threading_support: ${{ inputs.multi_threading_support }}
       gpu_support: ${{ inputs.gpu_support }}
       ccache: ${{ inputs.ccache }}
     secrets: inherit
-  python_tests:
-    if: ${{ inputs.skip != true && inputs.run_python_tests == true }}
-    needs: linux_build
-    name: Test Python packages (${{ inputs.subproject }})
-    uses: ./.github/workflows/template_test_python.yml
-    with:
-      subproject: ${{ inputs.subproject }}
-      python_version: ${{ inputs.python_version }}
-    secrets: inherit
   macos_build:
-    if: ${{ inputs.skip != true && (inputs.macos == true || inputs.compile == true) }}
+    if: ${{ inputs.skip != true && (inputs.macos == true || inputs.all == true) }}
     name: Test MacOS build (${{ inputs.subproject }})
     uses: ./.github/workflows/template_build_macos.yml
     with:
@@ -77,7 +64,7 @@ jobs:
       gpu_support: ${{ inputs.gpu_support }}
       ccache: ${{ inputs.ccache }}
   windows_build:
-    if: ${{ inputs.skip != true && (inputs.windows == true || inputs.compile == true) }}
+    if: ${{ inputs.skip != true && (inputs.windows == true || inputs.all == true) }}
     name: Test windows build (${{ inputs.subproject }})
     uses: ./.github/workflows/template_build_windows.yml
     with:
