@@ -51,15 +51,14 @@ control arguments:
                         "BaggingClassifier", "DecisionTreeClassifier", "DummyClassifier", "ExtraTreeClassifier",
                         "ExtraTreesClassifier", "GaussianProcessClassifier", "GradientBoostingClassifier",
                         "HistGradientBoostingClassifier", "LinearSVC", "LogisticRegression", "LogisticRegressionCV",
-                        "MLPClassifier", "NuSVC", "PassiveAggressiveClassifier", "Perceptron", "RandomForestClassifier",
-                        "RidgeClassifier", "SGDClassifier", "SVC"}, if the argument --problem-type is set to
-                        "classification", or {"AdaBoostRegressor", "BaggingRegressor", "DecisionTreeRegressor",
-                        "ElasticNet", "ElasticNetCV", "ExtraTreeRegressor", "ExtraTreesRegressor",
-                        "GaussianProcessRegressor", "GradientBoostingRegressor", "HistGradientBoostingRegressor",
-                        "Lars", "Lasso", "LassoCV", "LassoLars", "LinearSVR", "MLPRegressor", "MultiTaskElasticNet",
-                        "MultiTaskElasticNetCV", "MultiTaskLasso", "MultiTaskLassoCV", "PassiveAggressiveRegressor",
-                        "RANSACRegressor", "RandomForestRegressor", "Ridge", "SGDRegressor", "TheilSenRegressor"}, if it
-                        is set to "regression".
+                        "MLPClassifier", "NuSVC", "Perceptron", "RandomForestClassifier", "RidgeClassifier",
+                        "SGDClassifier", "SVC"}, if the argument --problem-type is set to "classification", or
+                        {"AdaBoostRegressor", "BaggingRegressor", "DecisionTreeRegressor", "ElasticNet", "ElasticNetCV",
+                        "ExtraTreeRegressor", "ExtraTreesRegressor", "GaussianProcessRegressor",
+                        "GradientBoostingRegressor", "HistGradientBoostingRegressor", "Lars", "Lasso", "LassoCV",
+                        "LassoLars", "LinearSVR", "MLPRegressor", "MultiTaskElasticNet", "MultiTaskElasticNetCV",
+                        "MultiTaskLasso", "MultiTaskLassoCV", "RANSACRegressor", "RandomForestRegressor", "Ridge",
+                        "SGDRegressor", "TheilSenRegressor"}, if it is set to "regression".
   --if-input-missing IF_INPUT_MISSING
                         What to do if an error occurs while reading input data. Must be one of {"exit", "log"}. The
                         default value is "log".
