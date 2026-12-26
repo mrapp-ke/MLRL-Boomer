@@ -18,6 +18,8 @@ from targets.publishing.cibuildwheel import Cibuildwheel
 
 ENV_PACKAGE_DIRECTORY = 'CIBW_PACKAGE_DIR'
 
+ENV_BUILD_IDENTIFIER = 'CIBW_BUILD_IDENTIFIER'
+
 
 def __get_cibuildwheel_identifiers(build_unit: BuildUnit) -> set[str]:
     package_directory = get_env(environ, ENV_PACKAGE_DIRECTORY)
@@ -26,7 +28,12 @@ def __get_cibuildwheel_identifiers(build_unit: BuildUnit) -> set[str]:
         raise ValueError(f'A directory must be specified via the environment variable {ENV_PACKAGE_DIRECTORY}')
 
     stdout = (
-        Cibuildwheel(build_unit, package_directory=Path(package_directory), print_build_identifiers=True)
+        Cibuildwheel(
+            build_unit,
+            package_directory=Path(package_directory),
+            print_build_identifiers=True,
+            build_identifier=get_env(environ, ENV_BUILD_IDENTIFIER),
+        )
         .install_program(True, silent=True)
         .print_command(False)
         .capture_output()
