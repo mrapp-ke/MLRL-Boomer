@@ -58,3 +58,4 @@ jobs:
       os: ubuntu-26.04
       build_identifier: ${{ needs.build_identifier.outputs.build_identifier }}
       artifact_name: test-wheels
+      simd_support: enabled

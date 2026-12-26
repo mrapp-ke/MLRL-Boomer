@@ -22,11 +22,15 @@ on:
       release:
         required: false
         type: boolean
+      simd_support:
+        required: false
+        type: string
+        default: disabled
 env:
   SUBPROJECTS: ${{ inputs.subproject }}
   RELEASE: ${{ inputs.release == true }}
   TEST_SUPPORT: disabled
-  SIMD_SUPPORT: disabled
+  SIMD_SUPPORT: ${{ inputs.simd_support }}
   GPU_SUPPORT: disabled
 jobs:
   build_identifiers:
